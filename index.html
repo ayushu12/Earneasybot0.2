@@ -695,18 +695,18 @@
             adClickStartTime = Date.now();
             
             if (typeof show_12570759 === 'function') {
-                show_12570759().then(() => {
+                show_12570759('pop').then(() => {
                     if (isWaitingForAdClick) {
                         isWaitingForAdClick = false;
                         showToast("You must CLICK the ad to claim!", "error");
                     }
                 }).catch(e => {
-                    console.error("Ad Error", e);
-                    showToast("Ad Failed. Try again.", "error");
+                    let errMsg = (typeof e === 'object') ? (e.message || JSON.stringify(e)) : e;
+                    alert("Popup Ad Error: " + (errMsg || "Failed"));
                     isWaitingForAdClick = false;
                 });
             } else {
-                showToast("Ad Not Ready", "error");
+                alert("Monetag SDK Not Ready (AdBlock/DNS check karein)");
                 isWaitingForAdClick = false;
             }
         }
@@ -720,19 +720,20 @@
         function startAdSequence() {
             document.getElementById('claim-overlay').classList.add('hidden');
             document.getElementById('claim-overlay').classList.remove('flex');
-            showToast("Loading Ad...", "info");
             
-            if (typeof show_12570759 === 'function') {
-                show_12570759().then(() => {
-                    saveGameEarnings(pendingRewardAmount, pendingRewardSrc);
-                }).catch(e => {
-                    console.error('Monetag error', e);
-                    saveGameEarnings(pendingRewardAmount, pendingRewardSrc);
-                });
-            } else {
-                console.warn("Monetag SDK not ready");
-                saveGameEarnings(pendingRewardAmount, pendingRewardSrc);
+            if (typeof show_12570759 !== 'function') {
+                alert("Monetag SDK Load Nahi Hua! (AdBlocker / Private DNS band karein)");
+                return;
             }
+
+            showToast("Loading Ad...", "info");
+            show_12570759().then(() => {
+                saveGameEarnings(pendingRewardAmount, pendingRewardSrc);
+            }).catch(e => {
+                console.error('Monetag error', e);
+                let errMsg = (typeof e === 'object') ? (e.message || JSON.stringify(e)) : e;
+                alert("Monetag Ad Error: " + (errMsg || "No Ad Available"));
+            });
         }
 
         async function saveGameEarnings(amount, source) {
